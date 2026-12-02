@@ -1,3 +1,3 @@
-# RetailPulse-Analytics
+# Ecommerce-sales-analysis
 
 README
