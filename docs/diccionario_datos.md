@@ -12,4 +12,4 @@ Filas = las cargadas en MySQL. Claves comprobadas con COUNT frente a COUNT DISTI
 | olist_order_items_dataset.csv | order_id, order_item_id, product_id, seller_id, shipping_limit_date, price, freight_value | Una línea de producto dentro de un pedido | (order_id, order_item_id) | 112650 |
 | olist_order_payments_dataset.csv | order_id, payment_sequential, payment_type, payment_installments, payment_value | Un pago de un pedido (un pedido puede tener varios) | (order_id, payment_sequential) | 103886 |
 | olist_order_reviews_dataset.csv | review_id, order_id, review_score, review_comment_title, review_comment_message, review_creation_date, review_answer_timestamp | Una reseña asociada a un pedido | (review_id, order_id) | 99224 |
-| olist_geolocation_dataset.csv | geolocation_zip_code_prefix, geolocation_lat, geolocation_lng, geolocation_city, geolocation_state | Pendiente | Pendiente | Pendiente |
+| olist_geolocation_dataset.csv | geolocation_zip_code_prefix, geolocation_lat, geolocation_lng, geolocation_city, geolocation_state | Un punto de coordenadas asociado a un código postal (un mismo código tiene muchas filas) | Ninguna (se repite el prefijo) | 1000163 |
