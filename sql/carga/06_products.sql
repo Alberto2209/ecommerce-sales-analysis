@@ -1,18 +1,20 @@
 -- =====================================================
 -- 06. Tabla products (productos)
--- Fuente: olist_products_dataset.csv
--- Nota: "lenght" está mal escrito en el origen, se respeta
+-- Fuente: olist_products_dataset.csv (32951 registros)
+-- Una fila = un producto y sus características (sobre todo físicas)
+-- Clave: product_id
+-- Nota: "lenght" está mal escrito en el origen; se respeta para que
+-- los nombres de columna coincidan con el CSV.
 -- =====================================================
 
 USE ecommerce_sales;
 
--- BLOQUE 1: crear la tabla
 DROP TABLE IF EXISTS products;
 
 CREATE TABLE products (
   product_id VARCHAR(32) NOT NULL,
-  product_category_name VARCHAR(100) NULL,    -- puede venir vacía
-  product_name_lenght INT NULL,               -- puede venir vacía
+  product_category_name VARCHAR(100) NULL,    -- vacía en algunos productos
+  product_name_lenght INT NULL,
   product_description_lenght INT NULL,
   product_photos_qty INT NULL,
   product_weight_g INT NULL,
@@ -21,11 +23,11 @@ CREATE TABLE products (
   product_width_cm INT NULL
 );
 
--- BLOQUE 2: cargar el CSV
--- Las columnas con @ se leen como texto temporal.
--- NULLIF(@x, '') guarda NULL si la celda viene vacía.
-LOAD DATA LOCAL INFILE 'C:/Users/alber/OneDrive/Escritorio/ecommerce-sales-analysis/data/raw/olist_products_dataset.csv'
+-- Las columnas con @ se leen como texto y NULLIF(@x, '') guarda NULL
+-- cuando la celda viene vacía (un INT no acepta '').
+LOAD DATA LOCAL INFILE 'RUTA_DEL_PROYECTO/data/raw/olist_products_dataset.csv'
 INTO TABLE products
+CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ',' OPTIONALLY ENCLOSED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
@@ -39,25 +41,21 @@ SET product_category_name = NULLIF(@categoria, ''),
     product_height_cm = NULLIF(@alto, ''),
     product_width_cm = NULLIF(@ancho, '');
 
--- BLOQUE 3: ver si hubo avisos (ejecútalo justo después del bloque 2)
-SHOW WARNINGS;
-
--- BLOQUE 4: comprobaciones
--- Comprobación 1: filas y productos distintos
--- Resultado obtenido: (rellenar)
+-- Comprobación 1: filas totales frente a productos distintos
+-- Resultado: 32951 filas y 32951 distintos.
 SELECT COUNT(*) AS filas,
        COUNT(DISTINCT product_id) AS productos_distintos
 FROM products;
 
--- Comprobación 2: celdas vacías (NULL)
--- Resultado obtenido: (rellenar)
+-- Comprobación 2: valores vacíos (NULL)
+-- Resultado: 610 sin categoría, 2 sin peso, 610 sin fotos.
 SELECT SUM(product_category_name IS NULL) AS sin_categoria,
        SUM(product_weight_g IS NULL) AS sin_peso,
        SUM(product_photos_qty IS NULL) AS sin_fotos
 FROM products;
 
 -- Comprobación 3: categorías de products que no están en la traducción
--- Resultado obtenido: (rellenar)
+-- Resultado: 2 categorías, pc_gamer y portateis_cozinha_e_preparadores_de_alimentos.
 SELECT DISTINCT p.product_category_name
 FROM products p
 LEFT JOIN product_category_translation t
@@ -65,27 +63,28 @@ LEFT JOIN product_category_translation t
 WHERE p.product_category_name IS NOT NULL
   AND t.product_category_name IS NULL;
 
--- Comprobación 4: líneas de order_items sin producto en products
--- Resultado obtenido: (rellenar)
+-- Comprobación 4: líneas de order_items cuyo producto no existe en products
+-- Resultado: 0.
 SELECT COUNT(*) AS huerfanos_producto
 FROM order_items oi
 LEFT JOIN products p ON p.product_id = oi.product_id
 WHERE p.product_id IS NULL;
 
-
--- Sin repetidos en product_id: se declara la clave primaria
+-- product_id no se repite: se declara la clave primaria.
 ALTER TABLE products
   ADD PRIMARY KEY (product_id);
 
--- ¿Los 610 sin categoría son los mismos que los 610 sin fotos?
+-- Comprobación 5: ¿los productos sin categoría son los mismos que los productos sin fotos?
+-- Ejecutar y anotar aquí el resultado.
 SELECT COUNT(*) AS sin_categoria_y_sin_fotos
 FROM products
 WHERE product_category_name IS NULL
   AND product_photos_qty IS NULL;
-  
-  
-  -- Categorías de products que faltan en el CSV de traducción.
--- Añadidas manualmente. La traducción del segundo nombre es propia, no del dataset.
+
+-- Corrección manual: las dos categorías de la comprobación 3 faltan en el CSV
+-- de traducción y se añaden a mano.
+-- pc_gamer se deja igual. La traducción de la segunda es propia,
+-- no viene del dataset.
 INSERT INTO product_category_translation
   (product_category_name, product_category_name_english)
 VALUES
